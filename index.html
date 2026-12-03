@@ -41,6 +41,7 @@
     .color-preview { height:80px; border-radius:9px; border:1px solid #00000012; margin:0 0 16px; background:rgb(255,107,74); transition:background .12s; }
     .sliders { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:auto; }
     label { color:var(--muted); font-size:11px; display:block; }
+    .digit { float:right; color:var(--ink); font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; }
     input[type=range] { width:100%; accent-color:var(--accent); margin-top:9px; }
     .fact { font-size:19px; line-height:1.4; letter-spacing:-.025em; margin:10px 0 22px; max-width:570px; }
     .fact-actions { margin-top:auto; }
@@ -84,11 +85,11 @@
         <p class="desc">Drei Regler. Unendlich viele Möglichkeiten (ungefähr).</p>
         <div class="color-preview" id="colorPreview"></div>
         <div class="sliders">
-          <label>Rot <input id="red" type="range" min="0" max="255" value="255"></label>
-          <label>Grün <input id="green" type="range" min="0" max="255" value="107"></label>
-          <label>Blau <input id="blue" type="range" min="0" max="255" value="74"></label>
+          <label>Rot <span class="digit" id="redValue">9</span><input id="red" type="range" min="0" max="9" value="9" step="1"></label>
+          <label>Grün <span class="digit" id="greenValue">4</span><input id="green" type="range" min="0" max="9" value="4" step="1"></label>
+          <label>Blau <span class="digit" id="blueValue">3</span><input id="blue" type="range" min="0" max="9" value="3" step="1"></label>
         </div>
-        <div class="tiny" id="hexValue">#FF6B4A</div>
+        <div class="tiny" id="hexValue">RGB 9 / 4 / 3 · #FF7166</div>
       </article>
 
       <article class="card wide">
@@ -114,16 +115,22 @@
       countEl.textContent = '0';
     });
 
-    const sliders = ['red', 'green', 'blue'].map(id => document.getElementById(id));
+    const channelNames = ['red', 'green', 'blue'];
+    const sliders = channelNames.map(id => document.getElementById(id));
+    const valueLabels = channelNames.map(id => document.getElementById(id + 'Value'));
     const preview = document.getElementById('colorPreview');
     const hex = document.getElementById('hexValue');
     function updateColor() {
+      // Gorilla-Tag-artige Werte von 0 bis 9 auf den RGB-Farbbereich übertragen.
       const values = sliders.map(input => Number(input.value));
-      const color = `rgb(${values.join(', ')})`;
-      preview.style.background = color;
-      hex.textContent = '#' + values.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+      const rgb = values.map(value => Math.round(value * 255 / 9));
+      preview.style.background = `rgb(${rgb.join(', ')})`;
+      valueLabels.forEach((label, index) => label.textContent = values[index]);
+      const hexColor = '#' + rgb.map(value => value.toString(16).padStart(2, '0')).join('').toUpperCase();
+      hex.textContent = `RGB ${values.join(' / ')} · ${hexColor}`;
     }
     sliders.forEach(input => input.addEventListener('input', updateColor));
+    updateColor();
 
     const facts = [
       'Bananen sind botanisch gesehen Beeren. Erdbeeren dagegen nicht.',
